@@ -1,16 +1,25 @@
 "use client";
 
-export default function PortfolioPreloader({ className = "" }) {
-  const screenClassName = `preloader-screen ${className}`.trim();
+export default function PortfolioPreloader({ className = "", variant = "curtain" }) {
+  const isShutter = variant === "shutter";
+  const screenClassName = `preloader-screen ${isShutter ? "preloader-shutter" : ""} ${className}`.trim();
 
   return (
     <div className={screenClassName} role="status" aria-live="polite" aria-label="Loading portfolio">
+      {isShutter && (
+        <div className="preloader-stripes" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className="preloader-stripe" style={{ "--i": i }} />
+          ))}
+        </div>
+      )}
       <div className="preloader-gradient-overlay" />
       <div className="preloader-grid-overlay" />
 
       <div className="preloader-center-glow" />
 
       <div className="preloader-content">
+        <div className="preloader-mask">
         <div className="preloader-status-line">
           <div className="preloader-spinner-wrap" aria-hidden="true">
             <svg
@@ -42,8 +51,11 @@ export default function PortfolioPreloader({ className = "" }) {
             Hold on... <span className="preloader-name-gradient">Summoning</span> Chaitanya.
           </p>
         </div>
+        </div>
 
-        <p className="preloader-subtext">Loading portfolio assets...</p>
+        <div className="preloader-mask">
+          <p className="preloader-subtext">Loading portfolio assets...</p>
+        </div>
       </div>
     </div>
   );

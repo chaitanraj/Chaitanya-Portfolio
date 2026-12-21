@@ -49,7 +49,7 @@ export default function RootLayout({ children }) {
             <div className="layout-wrapper">
               {/* Main Content Area (50%) */}
               <div className="main-content-wrapper">
-                <PipesBackground showPipes={false} />
+                <PipesBackground />
                 <div className="mesh-gradient" />
                 <div className="glow-blob-pink" />
                 <div className="main-content-noise-shield" />

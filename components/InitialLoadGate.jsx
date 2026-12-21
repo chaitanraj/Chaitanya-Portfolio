@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import PortfolioPreloader from "@/components/PortfolioPreloader";
 
 const MIN_PRELOADER_MS = 800;
-const PRELOADER_FADE_MS = 600;
+const PRELOADER_FADE_MS = 1350;
+const PRELOADER_VARIANT = "shutter";
 
 export default function InitialLoadGate({ children }) {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -57,6 +58,7 @@ export default function InitialLoadGate({ children }) {
 
       {renderPreloader && (
         <PortfolioPreloader
+          variant={PRELOADER_VARIANT}
           className={`preloader-fade ${showPreloader ? "" : "preloader-exit"}`}
         />
       )}

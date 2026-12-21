@@ -13,13 +13,23 @@ const COLORS = [
 const PIPE_SETTINGS = {
     gridSize: 68,
     areaPerPipe: 90000,
-    maxPipes: 12,
+    maxPipes: 28,
     minPipes: 5,
-    turnChance: 0.35,
+    turnChance: 0.3,
+    straightPipeChance: 0.35,
     minSpeed: 0.6,
-    speedVariance: 0.3,
+    speedVariance: 0,
     flowRate: 0.8,
 };
+
+function getViewportRange(canvas) {
+    if (typeof window === "undefined") return { top: 0, bottom: canvas.height };
+    const rect = canvas.getBoundingClientRect();
+    const top = Math.min(canvas.height, Math.max(0, -rect.top));
+    const bottom = Math.min(canvas.height, top + window.innerHeight);
+    if (bottom - top <= 0) return { top: 0, bottom: canvas.height };
+    return { top, bottom };
+}
 
 const BASE_FRAME_TIME = 1000 / 60;
 const LOW_POWER_FRAME_TIME = 1000 / 36;
@@ -34,45 +44,58 @@ class Pipe {
 
     reset() {
         // Start from edge
-        const side = Math.floor(Math.random() * 4);
+        const range = getViewportRange(this.canvas);
+        const side = Math.floor(Math.random() * 5);
         const gridCols = Math.floor(this.canvas.width / this.gridSize);
-        const gridRows = Math.floor(this.canvas.height / this.gridSize);
+        const rowStart = Math.ceil(range.top / this.gridSize);
+        const rowEnd = Math.floor(range.bottom / this.gridSize);
+        const randomRowY = () =>
+            (rowStart + Math.floor(Math.random() * Math.max(1, rowEnd - rowStart + 1))) * this.gridSize;
 
         switch (side) {
             case 0: // Top
                 this.x = Math.floor(Math.random() * gridCols) * this.gridSize;
-                this.y = 0;
+                this.y = Math.floor(range.top / this.gridSize) * this.gridSize;
                 this.direction = 2; // Down
                 break;
             case 1: // Right
-                this.x = this.canvas.width;
-                this.y = Math.floor(Math.random() * gridRows) * this.gridSize;
+                this.x = Math.ceil(this.canvas.width / this.gridSize) * this.gridSize;
+                this.y = randomRowY();
                 this.direction = 3; // Left
                 break;
             case 2: // Bottom
                 this.x = Math.floor(Math.random() * gridCols) * this.gridSize;
-                this.y = this.canvas.height;
+                this.y = Math.ceil(range.bottom / this.gridSize) * this.gridSize;
                 this.direction = 0; // Up
                 break;
             case 3: // Left
                 this.x = 0;
-                this.y = Math.floor(Math.random() * gridRows) * this.gridSize;
+                this.y = randomRowY();
                 this.direction = 1; // Right
+                break;
+            case 4:
+                this.x = (1 + Math.floor(Math.random() * Math.max(1, gridCols - 1))) * this.gridSize;
+                this.y = randomRowY();
+                this.direction = Math.floor(Math.random() * 4);
                 break;
         }
 
+        this.mainDirection = this.direction;
+        this.turnChance = Math.random() < PIPE_SETTINGS.straightPipeChance
+            ? 0.03
+            : PIPE_SETTINGS.turnChance * (0.7 + Math.random() * 0.6);
         this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
         this.segments = [{ x: this.x, y: this.y }];
         this.segmentSumX = this.x;
         this.segmentSumY = this.y;
         this.totalLength = 1;
-        this.maxSegments = 30 + Math.floor(Math.random() * 25);
+        this.maxSegments = 200;
         this.speed = PIPE_SETTINGS.minSpeed + Math.random() * PIPE_SETTINGS.speedVariance;
         this.opacity = 0;
         this.fadeIn = true;
         this.fadeOut = false;
         this.flowOffset = 0;
-        this.lineWidth = 2 + Math.random() * 2;
+        this.lineWidth = 1.2 + Math.random() * 0.8;
     }
 
     addSegment(x, y) {
@@ -98,7 +121,7 @@ class Pipe {
         }
     }
 
-    update(dtScale = 1) {
+    update(dtScale = 1, range = { top: 0, bottom: this.canvas.height }) {
         // Fade in/out
         if (this.fadeIn) {
             this.opacity = Math.min(1, this.opacity + 0.04 * dtScale);
@@ -126,23 +149,31 @@ class Pipe {
 
         if (distX >= this.gridSize || distY >= this.gridSize) {
             // Snap to grid
-            this.x = Math.round(this.x / this.gridSize) * this.gridSize;
-            this.y = Math.round(this.y / this.gridSize) * this.gridSize;
+            const overshoot = Math.max(distX, distY) - this.gridSize;
+            const gridX = lastSeg.x + [0, 1, 0, -1][this.direction] * this.gridSize;
+            const gridY = lastSeg.y + [-1, 0, 1, 0][this.direction] * this.gridSize;
 
-            this.addSegment(this.x, this.y);
+            this.addSegment(gridX, gridY);
 
             // Slightly more frequent turns for livelier movement
-            if (Math.random() < PIPE_SETTINGS.turnChance) {
-                const turns = this.direction % 2 === 0 ? [1, 3] : [0, 2];
-                this.direction = turns[Math.floor(Math.random() * 2)];
+            if (Math.random() < this.turnChance) {
+                if (this.direction === this.mainDirection) {
+                    const turns = this.direction % 2 === 0 ? [1, 3] : [0, 2];
+                    this.direction = turns[Math.floor(Math.random() * 2)];
+                } else {
+                    this.direction = this.mainDirection;
+                }
             }
+
+            this.x = gridX + [0, 1, 0, -1][this.direction] * overshoot;
+            this.y = gridY + [-1, 0, 1, 0][this.direction] * overshoot;
 
             this.trimSegments();
         }
 
         // Check bounds
         if (this.x < -this.gridSize || this.x > this.canvas.width + this.gridSize ||
-            this.y < -this.gridSize || this.y > this.canvas.height + this.gridSize) {
+            this.y < range.top - this.gridSize || this.y > range.bottom + this.gridSize) {
             this.fadeOut = true;
         }
 
@@ -170,7 +201,7 @@ class Pipe {
         const distFromCenter = Math.sqrt(Math.pow(avgX - centerX, 2) + Math.pow(avgY - centerY, 2));
         const maxDist = Math.sqrt(Math.pow(centerX, 2) + Math.pow(centerY, 2));
         const centerFade = Math.min(1, distFromCenter / (maxDist * 0.5));
-        const finalOpacity = this.opacity * 0.25 * (0.4 + centerFade * 0.6);
+        const finalOpacity = this.opacity * 0.18 * (0.4 + centerFade * 0.6);
 
         // Pipe glow
         ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${finalOpacity})`;
@@ -178,7 +209,7 @@ class Pipe {
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${finalOpacity * 2.5})`;
-        ctx.shadowBlur = 18;
+        ctx.shadowBlur = 10;
         ctx.stroke();
 
         // Inner flow effect
@@ -219,10 +250,10 @@ class Pipe {
 
         if (drawStart) {
             ctx.beginPath();
-            ctx.arc(drawStart.x, drawStart.y, 4, 0, Math.PI * 2);
+            ctx.arc(drawStart.x, drawStart.y, 3, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${opacity})`;
             ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${opacity})`;
-            ctx.shadowBlur = 12;
+            ctx.shadowBlur = 8;
             ctx.fill();
         }
     }
@@ -241,7 +272,8 @@ export default function PipesBackground({ fitParent = false, showGrid = true, sh
     const isLightThemeRef = useRef(false);
 
     const getTargetPipeCount = useCallback((canvas) => {
-        const pipeCount = Math.floor((canvas.width * canvas.height) / PIPE_SETTINGS.areaPerPipe);
+        const visibleHeight = Math.min(canvas.height, window.innerHeight);
+        const pipeCount = Math.floor((canvas.width * visibleHeight) / PIPE_SETTINGS.areaPerPipe);
         return Math.max(PIPE_SETTINGS.minPipes, Math.min(pipeCount, PIPE_SETTINGS.maxPipes));
     }, []);
 
@@ -398,7 +430,7 @@ export default function PipesBackground({ fitParent = false, showGrid = true, sh
                     canvas.width = nextWidth;
                     canvas.height = nextHeight;
 
-                    if (widthChanged || pipesRef.current.length === 0) {
+                    if (pipesRef.current.length === 0) {
                         // Real layout change (rotation, window resize) — rebuild from scratch
                         initPipes(canvas);
                         frameStateRef.current.lastTs = 0;
@@ -465,8 +497,9 @@ export default function PipesBackground({ fitParent = false, showGrid = true, sh
             const dtScale = Math.min(2, elapsed / BASE_FRAME_TIME);
 
             const pipes = pipesRef.current;
+            const viewportRange = getViewportRange(canvas);
             for (let i = 0; i < pipes.length; i++) {
-                pipes[i].update(dtScale);
+                pipes[i].update(dtScale, viewportRange);
             }
 
             paint();
