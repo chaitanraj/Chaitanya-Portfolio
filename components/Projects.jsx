@@ -46,7 +46,7 @@ const ProjectCard = memo(function ProjectCard({ project, index, onOpenProject, r
             decoding="async"
             quality={75}
             draggable={false}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] will-change-transform"
+            className={cn("absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] will-change-transform", project.imageClassName)}
           />
         ) : (
           <>

@@ -189,11 +189,6 @@ export default function TechStack3() {
   const isInView = useInView(ref, { once: false, margin: "-60px" });
 
   const [isMobile, setIsMobile] = useState(false);
-  // Whether devicemotion is allowed to fire. Android/legacy-iOS: true right away.
-  // iOS 13+: false until the user grants permission via a tap gesture.
-  const [motionGranted, setMotionGranted] = useState(false);
-  // iOS 13+ gates devicemotion behind DeviceMotionEvent.requestPermission()
-  const [needsMotionPermission, setNeedsMotionPermission] = useState(false);
 
   /* mobile detection */
   useEffect(() => {
@@ -203,41 +198,25 @@ export default function TechStack3() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  /* motion access model: iOS 13+ requires an explicit permission grant; everywhere else motion works immediately */
   useEffect(() => {
-    const initMotionAccess = () => {
-      const DME = window.DeviceMotionEvent;
-      if (typeof DME === "undefined") return; // no motion sensor / API
-      if (typeof DME.requestPermission === "function") {
-        setNeedsMotionPermission(true);
-      } else {
-        setMotionGranted(true);
-      }
-    };
-    initMotionAccess();
-  }, []);
-
-  /* iOS 13+ only grants motion access from inside a user gesture (a tap) */
-  const requestMotionPermission = async () => {
     const DME = window.DeviceMotionEvent;
-    if (typeof DME?.requestPermission !== "function") {
-      setMotionGranted(true);
-      return;
-    }
-    try {
-      const result = await DME.requestPermission();
-      if (result === "granted") {
-        setMotionGranted(true);
-        setNeedsMotionPermission(false);
-      }
-    } catch {
-      // user dismissed the prompt — leave the tap hint so they can retry
-    }
-  };
+    if (typeof DME?.requestPermission !== "function") return undefined;
+    const requestOnGesture = () => {
+      DME.requestPermission().catch(() => {});
+      window.removeEventListener("touchend", requestOnGesture);
+      window.removeEventListener("click", requestOnGesture);
+    };
+    window.addEventListener("touchend", requestOnGesture);
+    window.addEventListener("click", requestOnGesture);
+    return () => {
+      window.removeEventListener("touchend", requestOnGesture);
+      window.removeEventListener("click", requestOnGesture);
+    };
+  }, []);
 
   /* shake detection */
   useEffect(() => {
-    if (!isMobile || !isInView || !motionGranted) return undefined;
+    if (!isMobile || !isInView) return undefined;
     if (typeof window === "undefined") return undefined;
     if (typeof window.DeviceMotionEvent === "undefined") return undefined;
 
@@ -268,7 +247,7 @@ export default function TechStack3() {
 
     window.addEventListener("devicemotion", handleMotion);
     return () => window.removeEventListener("devicemotion", handleMotion);
-  }, [isInView, isMobile, motionGranted]);
+  }, [isInView, isMobile]);
 
   return (
     <section id="skills" ref={ref} className="relative">
@@ -287,28 +266,14 @@ export default function TechStack3() {
 
             <div className="flex items-center gap-2 text-gray-300 text-xs italic font-bold select-none">
               {isMobile ? (
-                needsMotionPermission && !motionGranted ? (
-                  // iOS 13+ needs a user tap to grant motion access before shake can fire
-                  <motion.button
-                    type="button"
-                    onClick={requestMotionPermission}
-                    className="flex items-center gap-2 cursor-pointer"
-                    animate={SHAKE_ANIMATE}
-                    transition={SHAKE_TRANSITION}
-                  >
-                    <span className="text-gray-400">Tap to enable shake</span>
-                    <Vibrate className="w-5 h-5 text-gray-400" />
-                  </motion.button>
-                ) : (
-                  <motion.div
-                    className="flex items-center gap-2"
-                    animate={SHAKE_ANIMATE}
-                    transition={SHAKE_TRANSITION}
-                  >
-                    <span className="text-gray-400">{shakeText}</span>
-                    <Vibrate className="w-5 h-5 text-gray-400" />
-                  </motion.div>
-                )
+                <motion.div
+                  className="flex items-center gap-2"
+                  animate={SHAKE_ANIMATE}
+                  transition={SHAKE_TRANSITION}
+                >
+                  <span className="text-gray-400">{shakeText}</span>
+                  <Vibrate className="w-5 h-5 text-gray-400" />
+                </motion.div>
               ) : (
                 <motion.div
                   className="flex items-center gap-2"
