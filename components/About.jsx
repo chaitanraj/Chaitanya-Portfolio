@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { aboutText, timeline } from "@/lib/data";
+import { LoadGateContext } from "@/components/InitialLoadGate";
 import { Code2, Cpu, Rocket, MapPin } from "lucide-react";
 
 // Spotlight Text Component
@@ -63,7 +64,8 @@ function SpotlightText({ text, containerClassName = "", textClassName = "" }) {
 
 export default function About() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: false, margin: "-60px" });
+  const ready = useContext(LoadGateContext);
+  const isInView = useInView(ref, { once: false, margin: "-60px" }) && ready;
 
   return (
     <section id="about" ref={ref} className="relative">
