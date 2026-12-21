@@ -1,9 +1,8 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { aboutText, timeline } from "@/lib/data";
-import { LoadGateContext } from "@/components/InitialLoadGate";
 import { Code2, Cpu, Rocket, MapPin } from "lucide-react";
 
 // Spotlight Text Component
@@ -64,8 +63,7 @@ function SpotlightText({ text, containerClassName = "", textClassName = "" }) {
 
 export default function About() {
   const ref = useRef(null);
-  const ready = useContext(LoadGateContext);
-  const isInView = useInView(ref, { once: false, margin: "-60px" }) && ready;
+  const isInView = useInView(ref, { once: false, margin: "-60px" });
 
   return (
     <section id="about" ref={ref} className="relative">
@@ -130,9 +128,9 @@ export default function About() {
                 <div className="flex items-start gap-3">
                   <Code2 className="text-orange-400 mt-1 shrink-0" size={18} />
                   <div className="w-full">
-                    <p className="font-semibold theme-text-primary text-sm sm:text-base">Full Stack Developer</p>
+                    <p className="font-semibold theme-text-primary text-sm sm:text-base">Full-Stack AI Engineer</p>
                     <SpotlightText
-                      text="Go • PERN • AI/ML"
+                      text="Go • React • PostgreSQL • AI/ML"
                       textClassName="text-xs sm:text-sm"
                       containerClassName="-mt-1"
                     />
@@ -145,7 +143,7 @@ export default function About() {
                   <div className="w-full">
                     <p className="font-semibold theme-text-primary text-sm sm:text-base">Focus</p>
                     <SpotlightText
-                      text="Scalable APIs, system design, performance"
+                      text="Go backends, event-driven systems, LLMs & RAG"
                       textClassName="text-xs sm:text-sm"
                       containerClassName="-mt-1"
                     />
@@ -158,7 +156,7 @@ export default function About() {
                   <div className="w-full">
                     <p className="font-semibold theme-text-primary text-sm sm:text-base">Currently Building</p>
                     <SpotlightText
-                      text="Real-world apps + AI-integrated products"
+                      text="Production Go services + AI-integrated products"
                       textClassName="text-xs sm:text-sm"
                       containerClassName="-mt-1"
                     />
