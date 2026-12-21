@@ -228,7 +228,7 @@ class Pipe {
     }
 }
 
-export default function PipesBackground() {
+export default function PipesBackground({ fitParent = false, showGrid = true, showPipes = true }) {
     const canvasRef = useRef(null);
     const ctxRef = useRef(null);
     const pipesRef = useRef([]);
@@ -364,11 +364,15 @@ export default function PipesBackground() {
                 currentCtx.clip();
 
                 currentCtx.clearRect(0, startY, width, visibleHeight);
-                drawGridSlice(currentCtx, width, startY, endY, centerX, centerY, isLightThemeRef.current);
+                if (showGrid) {
+                    drawGridSlice(currentCtx, width, startY, endY, centerX, centerY, isLightThemeRef.current);
+                }
 
-                const pipes = pipesRef.current;
-                for (let i = 0; i < pipes.length; i++) {
-                    pipes[i].draw(currentCtx, centerX, centerY);
+                if (showPipes) {
+                    const pipes = pipesRef.current;
+                    for (let i = 0; i < pipes.length; i++) {
+                        pipes[i].draw(currentCtx, centerX, centerY);
+                    }
                 }
 
                 currentCtx.restore();
@@ -380,10 +384,12 @@ export default function PipesBackground() {
             if (parent) {
                 const nextWidth = Math.max(1, Math.floor(parent.offsetWidth));
                 // Use scrollHeight to capture the full content height, not just viewport
-                const nextHeight = Math.max(
-                    1,
-                    Math.floor(Math.max(parent.offsetHeight, parent.scrollHeight, document.documentElement.scrollHeight))
-                );
+                const nextHeight = fitParent
+                    ? Math.max(1, Math.floor(parent.offsetHeight))
+                    : Math.max(
+                        1,
+                        Math.floor(Math.max(parent.offsetHeight, parent.scrollHeight, document.documentElement.scrollHeight))
+                    );
 
                 const widthChanged = canvas.width !== nextWidth;
                 const heightChanged = canvas.height !== nextHeight;
@@ -481,7 +487,7 @@ export default function PipesBackground() {
                 cancelAnimationFrame(animationRef.current);
             }
         };
-    }, [drawGridSlice, getVisibleSlice, initPipes, syncPipeCount, updateFrameBudget]);
+    }, [drawGridSlice, getVisibleSlice, initPipes, syncPipeCount, updateFrameBudget, fitParent, showGrid, showPipes]);
 
     return (
         <canvas

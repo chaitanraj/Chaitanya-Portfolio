@@ -130,7 +130,7 @@ export default function About() {
                   <div className="w-full">
                     <p className="font-semibold theme-text-primary text-sm sm:text-base">Full Stack Developer</p>
                     <SpotlightText
-                      text="MERN • PERN • AI/ML"
+                      text="Go • PERN • AI/ML"
                       textClassName="text-xs sm:text-sm"
                       containerClassName="-mt-1"
                     />

@@ -1,5 +1,7 @@
 "use client";
 
+import PipesBackground from "@/components/PipesBackground";
+
 /**
  * SideGrid - Reusable side panel grid component
  * 
@@ -14,8 +16,10 @@
 
 export default function SideGrid({
     enabled = true,
+    showGrid = true,
     showOrbs = true,
-    showAnimatedLines = true
+    showAnimatedLines = true,
+    showPipes = false
 }) {
     if (!enabled) return null;
 
@@ -23,7 +27,7 @@ export default function SideGrid({
         <>
             {/* Left Side Panel */}
             <div className="side-panel side-panel-left">
-                <div className="side-grid-base"></div>
+                {showGrid && <div className="side-grid-base"></div>}
                 {showAnimatedLines && (
                     <>
                         <div className="side-grid-lines-v"></div>
@@ -36,11 +40,12 @@ export default function SideGrid({
                         <div className="side-orb side-orb-2"></div>
                     </>
                 )}
+                {showPipes && <PipesBackground fitParent showGrid={showGrid} />}
             </div>
 
             {/* Right Side Panel */}
             <div className="side-panel side-panel-right">
-                <div className="side-grid-base"></div>
+                {showGrid && <div className="side-grid-base"></div>}
                 {showAnimatedLines && (
                     <>
                         <div className="side-grid-lines-v"></div>
@@ -53,6 +58,7 @@ export default function SideGrid({
                         <div className="side-orb side-orb-4"></div>
                     </>
                 )}
+                {showPipes && <PipesBackground fitParent showGrid={showGrid} />}
             </div>
         </>
     );

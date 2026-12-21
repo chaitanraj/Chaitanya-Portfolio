@@ -16,7 +16,7 @@ const navLinks = [
   { name: "Home", href: "#home", icon: Home },
   { name: "Projects", href: "#projects", icon: Briefcase },
   { name: "Contact", href: "#contact", icon: Mail },
-  { name: "Resume", href: "/resume.pdf", icon: Download, external: true },
+  { name: "Resume", href: "/Chaitanya_Raj_SWE.pdf", icon: Download, download: true },
 ];
 
 const socialLinks = [
@@ -117,6 +117,7 @@ export default function FloatingDock() {
         href={item.href}
         target={item.external ? "_blank" : "_self"}
         rel={item.external ? "noreferrer" : undefined}
+        download={item.download || undefined}
         onClick={() => {
           if (item.href.startsWith("#")) {
             setActive((prev) => (prev === item.href ? prev : item.href));

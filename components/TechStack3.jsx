@@ -7,9 +7,9 @@ import {
   SiTailwindcss, SiJavascript, SiTypescript, SiPython,
   SiHtml5, SiCss3, SiMongodb, SiPostgresql, SiMysql,
   SiPrisma, SiSequelize, SiDocker, SiGit, SiGithub,
-  SiPandas, SiNumpy,
+  SiPandas, SiNumpy, SiGo, SiRedis,
 } from "react-icons/si";
-import { FaJava, FaChrome } from "react-icons/fa";
+import { FaJava } from "react-icons/fa";
 import { TbChartLine, TbAlertTriangle } from "react-icons/tb";
 import { MdOutlineTimer } from "react-icons/md";
 import { DatabaseBackup, DatabaseIcon, GitBranch, Vibrate } from "lucide-react";
@@ -26,6 +26,7 @@ const skills = [
   { name: "JavaScript", icon: SiJavascript, color: "#F7DF1E" },
   { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
   { name: "Python", icon: SiPython, color: "#3776AB" },
+  { name: "Go", icon: SiGo, color: "#00ADD8" },
   { name: "HTML", icon: SiHtml5, color: "#E34F26" },
   { name: "CSS", icon: SiCss3, color: "#1572B6" },
 
@@ -35,6 +36,7 @@ const skills = [
   { name: "MySQL", icon: SiMysql, color: "#4479A1" },
   { name: "Prisma ORM", icon: SiPrisma, color: "#2D3748" },
   { name: "Sequelize ORM", icon: SiSequelize, color: "#52B0E7" },
+  { name: "Redis Streams", icon: SiRedis, color: "#DC382D" },
 
   { name: "Docker", icon: SiDocker, color: "#2496ED" },
   { name: "Docker Compose", icon: SiDocker, color: "#2496ED" },
@@ -48,7 +50,6 @@ const skills = [
   { name: "NumPy", icon: SiNumpy, color: "#013243" },
   { name: "Isolation Forest", icon: TbAlertTriangle, color: "#ff4d6d" },
   { name: "Time-Series Forecasting", icon: MdOutlineTimer, color: "#c918ff" },
-  { name: "Chrome Extensions", icon: FaChrome, color: "#4285F4" },
 ];
 
 /* ---------------- SKILL PILL ---------------- */
