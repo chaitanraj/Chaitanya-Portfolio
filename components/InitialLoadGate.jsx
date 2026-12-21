@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import PortfolioPreloader from "@/components/PortfolioPreloader";
 
 const MIN_PRELOADER_MS = 800;
 const PRELOADER_FADE_MS = 1350;
 const PRELOADER_VARIANT = "shutter";
+
+export const LoadGateContext = createContext(true);
 
 export default function InitialLoadGate({ children }) {
   const [showPreloader, setShowPreloader] = useState(true);
@@ -53,7 +55,9 @@ export default function InitialLoadGate({ children }) {
         className={`content-reveal ${showPreloader ? "" : "content-visible"}`}
         aria-hidden={showPreloader}
       >
-        {children}
+        <LoadGateContext.Provider value={!renderPreloader}>
+          {children}
+        </LoadGateContext.Provider>
       </div>
 
       {renderPreloader && (
