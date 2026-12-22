@@ -34,8 +34,6 @@ const IDLE_PULSE_SPEED = 45;
 const IDLE_PULSE_STAGGER = 25;
 const ACTIVE_PULSE_SPEED = 90;
 const PULSE_GAP_SECONDS = 0.6;
-const FLOW_SPEED = 60;
-const FLOW_PERIOD = 36;
 const VISIBLE_RATIO = 0.35;
 const POWER_FALLBACK_MS = 1500;
 const HOVER_DELAY_MS = 80;
@@ -104,7 +102,6 @@ function createRuntime() {
       length: 0,
       done: false,
       travelled: -index * IDLE_PULSE_STAGGER,
-      flow: 0,
     })),
   };
 }
@@ -319,14 +316,13 @@ function CircuitBoard() {
 
       aboutParts.forEach((part, index) => {
         const trace = runtime.traces[index];
-        const [basePath, litPath, flowPath] = traceRefs.current[part.key].children;
+        const [basePath, litPath] = traceRefs.current[part.key].children;
         const d = getRoute(part, chip, cards[index], stacked);
 
         if (d !== trace.d) {
           trace.d = d;
           basePath.setAttribute("d", d);
           litPath.setAttribute("d", d);
-          flowPath.setAttribute("d", d);
           changed.push({ trace, litPath });
         }
       });
@@ -337,7 +333,7 @@ function CircuitBoard() {
 
       aboutParts.forEach((part, index) => {
         const trace = runtime.traces[index];
-        const [, litPath, flowPath, pulse] = traceRefs.current[part.key].children;
+        const [, litPath, pulse] = traceRefs.current[part.key].children;
 
         const placePulse = (distance) => {
           pulses.push({ litPath, pulse, distance });
@@ -345,7 +341,6 @@ function CircuitBoard() {
 
         if (reducedMotion) {
           litPath.style.strokeDasharray = "none";
-          flowPath.style.opacity = 0;
           pulse.style.opacity = 0;
           if (!trace.done) finishTrace(trace, part.key);
           return;
@@ -378,12 +373,6 @@ function CircuitBoard() {
           placePulse(trace.travelled);
         } else {
           pulse.style.opacity = 0;
-        }
-
-        flowPath.style.opacity = isActive ? 0.8 : 0;
-        if (isActive) {
-          trace.flow = (trace.flow + FLOW_SPEED * delta) % FLOW_PERIOD;
-          flowPath.style.strokeDashoffset = -trace.flow;
         }
       });
 
@@ -487,7 +476,6 @@ function CircuitBoard() {
             >
               <path className={styles.traceBase} strokeWidth={part.traceWidth ?? 2.5} />
               <path className={styles.traceLit} strokeWidth={part.traceWidth ?? 2.5} />
-              <path className={styles.traceFlow} />
               <circle className={styles.tracePulse} r={3.5} />
             </g>
           ))}

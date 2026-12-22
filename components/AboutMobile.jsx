@@ -26,7 +26,7 @@ const MOBILE_PILLS = [
   { key: "syndx", label: "SynDx Labs", dx: 0, top: 0 },
   { key: "startups", label: "3+ startups", dx: -26, top: 92 },
   { key: "back", label: "Backend", dx: 27, top: 110 },
-  { key: "front", label: "Design", dx: 28, top: 384 },
+  { key: "front", label: "Design", dx: 32, top: 412 },
   { key: "work", label: "How I work", dx: -27, top: 398 },
   { key: "ai", label: "AI and ML", dx: 4, top: 488 },
 ].map((pill) => ({ ...pill, part: aboutParts.find((part) => part.key === pill.key) }));
@@ -40,8 +40,6 @@ const IDLE_PULSE_SPEED = 45;
 const IDLE_PULSE_STAGGER = 25;
 const ACTIVE_PULSE_SPEED = 90;
 const PULSE_GAP_SECONDS = 0.6;
-const FLOW_SPEED = 60;
-const FLOW_PERIOD = 36;
 const VISIBLE_RATIO = 0.35;
 const POWER_FALLBACK_MS = 1500;
 
@@ -56,6 +54,32 @@ const PILL_EDGE_GAP = 12;
 const WIRE_SAMPLES = 24;
 const BOB_STAGGER = -0.8;
 const TAP_TOLERANCE = 10;
+
+const PREVIEW_STORAGE_KEY = "about-mobile-preview";
+const PREVIEW_START_RATIO = 0.4;
+const PREVIEW_STOP_RATIO = 0.1;
+const PREVIEW_STEP_MS = 1600;
+const PREVIEW_MAX_WAIT_MS = 1600;
+const PREVIEW_POLL_MS = 100;
+
+const previewPage = { used: false };
+
+function hasPreviewRun() {
+  if (previewPage.used) return true;
+  try {
+    return window.sessionStorage.getItem(PREVIEW_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function storePreviewRun() {
+  try {
+    window.sessionStorage.setItem(PREVIEW_STORAGE_KEY, "1");
+  } catch {
+    return;
+  }
+}
 
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -149,7 +173,6 @@ function createRuntime() {
       length: 0,
       done: false,
       travelled: -index * IDLE_PULSE_STAGGER,
-      flow: 0,
     })),
   };
 }
@@ -183,7 +206,8 @@ function ChipDetail({ part, detailRef }) {
 function MobileTree() {
   const ready = useContext(LoadGateContext);
   const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
-  const [activeKey, setActiveKey] = useState(null);
+  const [pinnedKey, setPinnedKey] = useState(null);
+  const [previewKey, setPreviewKey] = useState(null);
   const [lit, setLit] = useState({});
   const treeRef = useRef(null);
   const chipRef = useRef(null);
@@ -192,6 +216,9 @@ function MobileTree() {
   const wireRefs = useRef({});
   const runtimeRef = useRef(null);
   const activeRef = useRef(null);
+  const stopPreviewRef = useRef(null);
+  const activeKey = pinnedKey ?? previewKey;
+  const previewing = pinnedKey === null && previewKey !== null;
   const activePart = MOBILE_PILLS.find((pill) => pill.key === activeKey)?.part;
 
   useEffect(() => {
@@ -250,9 +277,10 @@ function MobileTree() {
       const moved = Math.hypot(event.clientX - start.x, event.clientY - start.y);
       start = null;
       if (moved > TAP_TOLERANCE) return;
+      stopPreviewRef.current?.(event.target);
       if (chipRef.current?.contains(event.target)) return;
       if (Object.values(pillRefs.current).some((pill) => pill?.contains(event.target))) return;
-      setActiveKey(null);
+      setPinnedKey(null);
     };
 
     document.addEventListener("pointerdown", handlePointerDown);
@@ -307,7 +335,7 @@ function MobileTree() {
       MOBILE_PILLS.forEach((pill, index) => {
         const trace = runtime.traces[index];
         const wire = wires[index];
-        const [basePath, litPath, flowPath, pulse] = wireRefs.current[pill.key].children;
+        const [basePath, litPath, pulse] = wireRefs.current[pill.key].children;
 
         const placePulse = (distance) => {
           const point = getPointAt(trace.points, distance);
@@ -321,12 +349,10 @@ function MobileTree() {
           trace.length = trace.points[WIRE_SAMPLES].length;
           basePath.setAttribute("d", wire.d);
           litPath.setAttribute("d", wire.d);
-          flowPath.setAttribute("d", wire.d);
         }
 
         if (reducedMotion) {
           litPath.style.strokeDasharray = "none";
-          flowPath.style.opacity = 0;
           pulse.style.opacity = 0;
           if (!trace.done) finishTrace(trace, pill.key);
           return;
@@ -359,12 +385,6 @@ function MobileTree() {
           placePulse(trace.travelled);
         } else {
           pulse.style.opacity = 0;
-        }
-
-        flowPath.style.opacity = isActive ? 0.8 : 0;
-        if (isActive) {
-          trace.flow = (trace.flow + FLOW_SPEED * delta) % FLOW_PERIOD;
-          flowPath.style.strokeDashoffset = -trace.flow;
         }
       });
     };
@@ -409,6 +429,76 @@ function MobileTree() {
     };
   }, [ready, reducedMotion]);
 
+  useEffect(() => {
+    if (!ready || reducedMotion || hasPreviewRun()) return;
+
+    const tree = treeRef.current;
+    const section = tree.closest("section");
+    let timer = 0;
+    let triggered = false;
+    let currentKey = null;
+    let observer = null;
+
+    const cleanUp = () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+      stopPreviewRef.current = null;
+      setPreviewKey(null);
+    };
+
+    const finish = () => {
+      previewPage.used = true;
+      cleanUp();
+    };
+
+    const showPart = (index) => {
+      if (index >= MOBILE_PILLS.length) {
+        finish();
+        return;
+      }
+      currentKey = MOBILE_PILLS[index].key;
+      setPreviewKey(currentKey);
+      timer = setTimeout(() => showPart(index + 1), PREVIEW_STEP_MS);
+    };
+
+    const waitForWires = (waited) => {
+      const wiresDone = runtimeRef.current?.traces.every((trace) => trace.done);
+      if (wiresDone || waited >= PREVIEW_MAX_WAIT_MS) {
+        storePreviewRun();
+        showPart(0);
+        return;
+      }
+      timer = setTimeout(() => waitForWires(waited + PREVIEW_POLL_MS), PREVIEW_POLL_MS);
+    };
+
+    stopPreviewRef.current = (target) => {
+      if (!section?.contains(target)) return;
+      const tappedKey = chipRef.current?.contains(target)
+        ? currentKey
+        : MOBILE_PILLS.find(({ key }) => pillRefs.current[key]?.contains(target))?.key;
+      if (tappedKey) setPinnedKey(tappedKey);
+      finish();
+    };
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        const ratio = entries[entries.length - 1].intersectionRatio;
+        if (triggered) {
+          if (ratio < PREVIEW_STOP_RATIO) finish();
+          return;
+        }
+        if (ratio < PREVIEW_START_RATIO) return;
+        triggered = true;
+        previewPage.used = true;
+        waitForWires(0);
+      },
+      { threshold: [0, PREVIEW_STOP_RATIO, PREVIEW_START_RATIO] }
+    );
+    observer.observe(tree);
+
+    return cleanUp;
+  }, [ready, reducedMotion]);
+
   const handleTransitionRun = (event) => {
     if (event.target === event.currentTarget) event.currentTarget.style.willChange = "width, height";
   };
@@ -430,7 +520,6 @@ function MobileTree() {
           >
             <path className={styles.wireBase} strokeWidth={part.traceWidth ?? 2.5} />
             <path className={styles.wireLit} strokeWidth={part.traceWidth ?? 2.5} />
-            <path className={styles.wireFlow} />
             <g className={styles.pulse}>
               <circle r={16} fill={`url(#about-mobile-glow-${key})`} />
               <circle className={styles.pulseBall} r={3.5} />
@@ -459,7 +548,7 @@ function MobileTree() {
             }}
             type="button"
             aria-pressed={isActive}
-            onClick={() => setActiveKey(key)}
+            onClick={() => setPinnedKey(key)}
             className={`${styles.pill} ${stateClass} ${isActive ? styles.active : ""}`}
             style={{
               left: `calc(50% + ${dx}% + var(--nudge, 0px))`,
@@ -476,7 +565,7 @@ function MobileTree() {
 
       <div
         ref={chipRef}
-        aria-live="polite"
+        aria-live={previewing ? "off" : "polite"}
         className={`${styles.chip} ${activePart ? styles.chipOpen : ""}`}
         style={activePart ? { "--part": PART_COLORS[activePart.color] } : undefined}
         onTransitionRun={handleTransitionRun}

@@ -42,13 +42,6 @@
     stroke-opacity: 0.75;
   }
 
-  .wireFlow {
-    stroke: #ffffff;
-    stroke-width: 2px;
-    stroke-dasharray: 10 26;
-    opacity: 0;
-  }
-
   .pulse {
     opacity: 0;
   }

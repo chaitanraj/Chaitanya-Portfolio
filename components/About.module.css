@@ -39,13 +39,6 @@
   stroke-opacity: 0.75;
 }
 
-.traceFlow {
-  stroke: #ffffff;
-  stroke-width: 2px;
-  stroke-dasharray: 10 26;
-  opacity: 0;
-}
-
 .tracePulse {
   fill: #ffffff;
   filter: drop-shadow(0 0 6px var(--part));
