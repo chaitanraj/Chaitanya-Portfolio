@@ -389,10 +389,6 @@ export default function Projects() {
                 />
               ))}
             </div>
-
-            {/* Gradient Fade Edges */}
-            <div className="absolute left-0 top-0 bottom-0 w-6 sm:w-10 bg-gradient-to-r from-[var(--color-background)] to-transparent pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-6 sm:w-10 bg-gradient-to-l from-[var(--color-background)] to-transparent pointer-events-none" />
           </div>
 
           {/* Scroll Hint - Mobile */}

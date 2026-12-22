@@ -33,7 +33,7 @@ export default function Education() {
                         initial={{ opacity: 0, scale: 0.92, y: 16 }}
                         animate={isInView ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.92, y: 16 }}
                         transition={{ delay: 0.2, type: "spring", stiffness: 200, damping: 22 }}
-                        className="glass-card theme-surface-emphasis p-5 sm:p-8 relative overflow-hidden group hover:border-[#ff7a18]/30 transition-colors"
+                        className="theme-surface-emphasis border border-[var(--color-glass-border)] rounded-[20px] sm:rounded-[24px] backdrop-blur-xl shadow-[0_20px_60px_var(--color-shadow-card)] p-5 sm:p-8 relative overflow-hidden group hover:border-[#ff7a18]/30 transition-colors"
                     >
                         {/* Animated Gradient Underline - Orange → Pink → Purple */}
                         <motion.div
@@ -62,7 +62,7 @@ export default function Education() {
 
                                 {/* Stats */}
                                 <div className="flex flex-wrap gap-3 sm:gap-6 mt-4 sm:mt-6">
-                                    <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-[var(--color-background-secondary)] border border-[var(--color-divider)]">
+                                    <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]">
                                         <Award size={16} className="text-[#ff7a18] sm:h-[18px] sm:w-[18px]" />
                                         <div>
                                             <span className="theme-text-muted text-xs block">GPA</span>
@@ -70,7 +70,7 @@ export default function Education() {
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-[var(--color-background-secondary)] border border-[var(--color-divider)]">
+                                    <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)]">
                                         <Calendar size={16} className="text-[#c918ff] sm:h-[18px] sm:w-[18px]" />
                                         <div>
                                             <span className="theme-text-muted text-xs block">Expected</span>
@@ -80,9 +80,6 @@ export default function Education() {
                                 </div>
                             </div>
                         </div>
-
-                        {/* Decorative Glow */}
-                        <div className="absolute -right-10 -top-10 w-40 h-40 bg-[#ff7a18]/10 rounded-full blur-3xl group-hover:bg-[#ff7a18]/20 transition-colors" />
                     </motion.div>
                 </motion.div>
             </div>

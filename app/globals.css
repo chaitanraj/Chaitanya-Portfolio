@@ -772,6 +772,7 @@ body {
 }
 
 .scroll-card {
+  --color-shadow-card: transparent;
   scroll-snap-align: center;
   scroll-snap-stop: always;
   flex-shrink: 0;
