@@ -3,7 +3,7 @@
 import { useState, useEffect, useContext, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, ChevronDown, MousePointerClick } from "lucide-react";
+import { Github, Linkedin, Mail, MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { personalInfo } from "@/lib/data";
 import { createDotEngine } from "@/lib/dotEngine";
@@ -57,7 +57,7 @@ const TYPED_COPY = {
   detail: "Press Escape to go back",
 };
 
-const SCENE_MS = 4500;
+const SCENE_MS = 3000;
 const TYPED_IDLE_MS = 5000;
 const MAX_TYPED_LENGTH = 14;
 
@@ -97,6 +97,7 @@ export default function Hero() {
 
   const copy = typed ? TYPED_COPY : SCENES[sceneIndex];
   const typedWord = typed.trimEnd();
+  const isTyping = typed !== "";
 
   let hint = "Tap the dots to see my work";
   if (interacted) {
@@ -121,7 +122,7 @@ export default function Hero() {
   }, [sceneIndex, typedWord]);
 
   useEffect(() => {
-    if (!ready || interacted || reducedMotion) return;
+    if (!ready || isTyping || reducedMotion) return;
 
     const dotsButton = dotsButtonRef.current;
     let timer;
@@ -138,7 +139,7 @@ export default function Hero() {
       if (event.pointerType === "mouse") start();
     };
 
-    if (!dotsButton.matches(":hover")) start();
+    if (!canHover || !dotsButton.matches(":hover")) start();
     dotsButton.addEventListener("pointerenter", handleEnter);
     dotsButton.addEventListener("pointerleave", handleLeave);
 
@@ -147,7 +148,7 @@ export default function Hero() {
       dotsButton.removeEventListener("pointerenter", handleEnter);
       dotsButton.removeEventListener("pointerleave", handleLeave);
     };
-  }, [ready, interacted, reducedMotion, sceneIndex]);
+  }, [ready, isTyping, canHover, reducedMotion, sceneIndex]);
 
   useEffect(() => {
     if (!typed) return;
@@ -197,13 +198,6 @@ export default function Hero() {
 
   const handleDotsKeyUp = (event) => {
     if (event.key === " " && typed) event.preventDefault();
-  };
-
-  const scrollToAbout = () => {
-    const aboutSection = document.getElementById("about");
-    if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: "smooth" });
-    }
   };
 
   return (
@@ -368,20 +362,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Scroll Indicator */}
-      <motion.button
-        onClick={scrollToAbout}
-        initial={false}
-        animate={ready ? { opacity: 1, y: [0, 6, 0] } : undefined}
-        transition={{
-          opacity: { delay: 1.5, duration: 0.5 },
-          y: { delay: 1.5, duration: 1.5, repeat: Infinity },
-        }}
-        className="hidden sm:block absolute bottom-5 left-1/2 -translate-x-1/2 theme-text-muted hover:text-[#ff7a18] transition-colors z-20"
-      >
-        <ChevronDown size={24} />
-      </motion.button>
     </section>
   );
 }

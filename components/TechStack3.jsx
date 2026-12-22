@@ -49,7 +49,7 @@ const skills = [
   { name: "pandas", icon: SiPandas, color: "#150458" },
   { name: "NumPy", icon: SiNumpy, color: "#013243" },
   { name: "Isolation Forest", icon: TbAlertTriangle, color: "#ff4d6d" },
-  { name: "Time-Series Forecasting", icon: MdOutlineTimer, color: "#c918ff" },
+  // { name: "Time-Series Forecasting", icon: MdOutlineTimer, color: "#c918ff" },
 ];
 
 /* ---------------- SKILL PILL ---------------- */
