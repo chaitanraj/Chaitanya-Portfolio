@@ -44,7 +44,7 @@ const SCENES = [
   },
   {
     word: "3+ startups",
-    narrow: ["3", "startups"],
+    narrow: ["3+", "startups"],
     intro: "I've shipped code at",
     title: "Backend and full stack work for real products",
     detail: "Fintech • EdTech • HealthTech",
