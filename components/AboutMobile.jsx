@@ -23,12 +23,12 @@ const PART_ICONS = {
 };
 
 const MOBILE_PILLS = [
-  { key: "syndx", label: "SynDx Labs", left: "24%", top: 0 },
-  { key: "startups", label: "3+ startups", left: "0%", top: 92 },
-  { key: "back", label: "Backend", left: "57%", top: 110 },
-  { key: "front", label: "Design", left: "59%", top: 384 },
-  { key: "work", label: "How I work", left: "0%", top: 398 },
-  { key: "ai", label: "AI and ML", left: "27%", top: 488 },
+  { key: "syndx", label: "SynDx Labs", dx: 0, top: 0 },
+  { key: "startups", label: "3+ startups", dx: -26, top: 92 },
+  { key: "back", label: "Backend", dx: 27, top: 110 },
+  { key: "front", label: "Design", dx: 28, top: 384 },
+  { key: "work", label: "How I work", dx: -27, top: 398 },
+  { key: "ai", label: "AI and ML", dx: 4, top: 488 },
 ].map((pill) => ({ ...pill, part: aboutParts.find((part) => part.key === pill.key) }));
 
 const MOBILE_QUERY = "(max-width: 759px)";
@@ -52,6 +52,7 @@ const PIN_LENGTH = 7;
 const CHIP_BORDER = 1;
 const PILL_RADIUS = 22;
 const PILL_ANCHOR_OFFSET = 26;
+const PILL_EDGE_GAP = 12;
 const WIRE_SAMPLES = 24;
 const BOB_STAGGER = -0.8;
 const TAP_TOLERANCE = 10;
@@ -83,18 +84,20 @@ function getWire(chip, pill) {
   const chipY = (chip.top + chip.bottom) / 2;
   const pillX = (pill.left + pill.right) / 2;
   const isAbove = (pill.top + pill.bottom) / 2 < chipY;
+  const isCentered = Math.abs(chipX - pillX) < 1;
+  const endSide = isCentered ? 1 : Math.sign(chipX - pillX);
 
   const firstPin = chip.left + PIN_INSET + PIN_WIDTH / 2;
   const pinRow = chip.right - chip.left - PIN_INSET * 2;
   const lastIndex = Math.floor((pinRow - PIN_WIDTH + 0.01) / PIN_SPACING);
-  const targetX = chipX + (pillX - chipX) * 0.6;
+  const targetX = isCentered ? chipX - PIN_SPACING : chipX + (pillX - chipX) * 0.6;
   const pinIndex = clamp(Math.round((targetX - firstPin) / PIN_SPACING), 0, lastIndex);
 
   const sx = n(firstPin + pinIndex * PIN_SPACING);
   const sy = n(isAbove ? chip.top - PIN_LENGTH : chip.bottom + PIN_LENGTH);
   const ex = n(
     clamp(
-      pillX + Math.sign(chipX - pillX) * PILL_ANCHOR_OFFSET,
+      pillX + endSide * PILL_ANCHOR_OFFSET,
       pill.left + PILL_RADIUS,
       pill.right - PILL_RADIUS
     )
@@ -194,6 +197,28 @@ function MobileTree() {
   useEffect(() => {
     activeRef.current = activeKey;
   }, [activeKey]);
+
+  useLayoutEffect(() => {
+    const tree = treeRef.current;
+    const pills = MOBILE_PILLS.map(({ key, dx }) => ({ dx, element: pillRefs.current[key] }));
+
+    const observer = new ResizeObserver(() => {
+      const treeWidth = tree.getBoundingClientRect().width;
+      const nudges = pills.map(({ dx, element }) => {
+        const inset = PILL_EDGE_GAP + element.getBoundingClientRect().width / 2;
+        const center = treeWidth * (0.5 + dx / 100);
+        return clamp(center, inset, treeWidth - inset) - center;
+      });
+      pills.forEach(({ element }, index) => {
+        element.style.setProperty("--nudge", `${nudges[index]}px`);
+      });
+    });
+
+    observer.observe(tree);
+    pills.forEach(({ element }) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const chip = chipRef.current;
@@ -420,7 +445,7 @@ function MobileTree() {
         ))}
       </svg>
 
-      {MOBILE_PILLS.map(({ key, label, left, top, part }, index) => {
+      {MOBILE_PILLS.map(({ key, label, dx, top, part }, index) => {
         const Icon = PART_ICONS[part.icon];
         const isActive = activeKey === key;
         const isLit = reducedMotion || !!lit[key];
@@ -437,7 +462,7 @@ function MobileTree() {
             onClick={() => setActiveKey(key)}
             className={`${styles.pill} ${stateClass} ${isActive ? styles.active : ""}`}
             style={{
-              left,
+              left: `calc(50% + ${dx}% + var(--nudge, 0px))`,
               top,
               animationDelay: `${index * BOB_STAGGER}s`,
               "--part": PART_COLORS[part.color],
