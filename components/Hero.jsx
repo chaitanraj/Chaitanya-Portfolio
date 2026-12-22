@@ -1,54 +1,203 @@
 "use client";
 
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, Linkedin, Mail, ChevronDown } from "lucide-react";
+import { Github, Linkedin, Mail, ChevronDown, MousePointerClick } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { personalInfo, terminalLines } from "@/lib/data";
+import { personalInfo } from "@/lib/data";
+import { createDotEngine } from "@/lib/dotEngine";
 import { LoadGateContext } from "@/components/InitialLoadGate";
+
+const SCENES = [
+  {
+    word: "Chaitanya Raj",
+    narrow: ["Chaitanya", "Raj"],
+    intro: "Hello, I'm",
+    title: "Full Stack AI Software Engineer",
+    detail: "GoLang • PERN • AI/ML",
+  },
+  {
+    word: "FinSight-AI",
+    narrow: ["FinSight", "AI"],
+    intro: "I built",
+    title: "AI microservices for personal finance",
+    detail: "Next.js • Node.js • Python • LangChain",
+  },
+  {
+    word: "HookFlow",
+    intro: "I built",
+    title: "A webhook relay that doesn't lose events",
+    detail: "Go • Redis Streams • PostgreSQL",
+  },
+  {
+    word: "SynDx Labs",
+    intro: "I co-founded and built",
+    title: "A medical startup that turns EEG data into neurophysiological insights",
+    detail: "Co-founder and founding engineer",
+  },
+  {
+    word: "CyberOps",
+    intro: "I built",
+    title: "A cyber security tool that catches phishing links",
+    detail: "React • Node.js • Chrome extension",
+  },
+  {
+    word: "3+ startups",
+    narrow: ["3", "startups"],
+    intro: "I've shipped code at",
+    title: "Backend and full stack work for real products",
+    detail: "Fintech • EdTech • HealthTech",
+  },
+];
+
+const TYPED_COPY = {
+  intro: "You typed",
+  title: "The dots can spell anything",
+  detail: "Press Escape to go back",
+};
+
+const SCENE_MS = 4500;
+const TYPED_IDLE_MS = 5000;
+const MAX_TYPED_LENGTH = 14;
+
+function useMediaQuery(query) {
+  const subscribe = useCallback(
+    (onChange) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    [query]
+  );
+
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+}
+
+function getPointerPosition(event) {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
 
 export default function Hero() {
   const ready = useContext(LoadGateContext);
-  const [displayedLines, setDisplayedLines] = useState([]);
-  const [currentLineIndex, setCurrentLineIndex] = useState(0);
-  const [currentCharIndex, setCurrentCharIndex] = useState(0);
-  const isTyping = currentLineIndex < terminalLines.length;
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [typed, setTyped] = useState("");
+  const [interacted, setInteracted] = useState(false);
+  const canHover = useMediaQuery("(hover: hover)");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const headingRef = useRef(null);
+  const canvasRef = useRef(null);
+  const dotsButtonRef = useRef(null);
+  const engineRef = useRef(null);
+
+  const copy = typed ? TYPED_COPY : SCENES[sceneIndex];
+  const typedWord = typed.trimEnd();
+
+  let hint = "Tap the dots to see my work";
+  if (interacted) {
+    hint = canHover ? "Tap again, or type something" : "Tap again for the next one";
+  }
 
   useEffect(() => {
-    if (!ready || currentLineIndex >= terminalLines.length) {
+    const engine = createDotEngine(canvasRef.current, headingRef.current);
+    engineRef.current = engine;
+
+    return () => {
+      engine.destroy();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const scene = SCENES[sceneIndex];
+    const wide = [typedWord || scene.word];
+    const narrow = typedWord ? wide : scene.narrow ?? wide;
+    engineRef.current?.setWord({ wide, narrow });
+  }, [sceneIndex, typedWord]);
+
+  useEffect(() => {
+    if (!ready || interacted || reducedMotion) return;
+
+    const dotsButton = dotsButtonRef.current;
+    let timer;
+
+    const stop = () => clearTimeout(timer);
+    const start = () => {
+      stop();
+      timer = setTimeout(() => setSceneIndex((prev) => (prev + 1) % SCENES.length), SCENE_MS);
+    };
+    const handleEnter = (event) => {
+      if (event.pointerType === "mouse") stop();
+    };
+    const handleLeave = (event) => {
+      if (event.pointerType === "mouse") start();
+    };
+
+    if (!dotsButton.matches(":hover")) start();
+    dotsButton.addEventListener("pointerenter", handleEnter);
+    dotsButton.addEventListener("pointerleave", handleLeave);
+
+    return () => {
+      stop();
+      dotsButton.removeEventListener("pointerenter", handleEnter);
+      dotsButton.removeEventListener("pointerleave", handleLeave);
+    };
+  }, [ready, interacted, reducedMotion, sceneIndex]);
+
+  useEffect(() => {
+    if (!typed) return;
+
+    const timeout = setTimeout(() => setTyped(""), TYPED_IDLE_MS);
+    return () => clearTimeout(timeout);
+  }, [typed]);
+
+  const showScene = (index) => {
+    setInteracted(true);
+    setTyped("");
+    setSceneIndex(index);
+  };
+
+  const handleDotsClick = (event) => {
+    event.currentTarget.focus({ preventScroll: true });
+    showScene((sceneIndex + 1) % SCENES.length);
+    engineRef.current?.ripple(event.detail === 0 ? null : getPointerPosition(event));
+  };
+
+  const handleDotsPointerMove = (event) => {
+    if (event.pointerType === "mouse") {
+      engineRef.current?.setPointer(getPointerPosition(event));
+    }
+  };
+
+  const handleDotsPointerLeave = () => {
+    engineRef.current?.setPointer(null);
+  };
+
+  const handleDotsKeyDown = (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    if (event.key === "Escape" || event.key === "Backspace") {
+      if (!typed) return;
+      event.preventDefault();
+      setTyped(event.key === "Escape" ? "" : typed.slice(0, -1));
       return;
     }
 
-    const currentLine = terminalLines[currentLineIndex];
+    if (event.key.length !== 1 || (event.key === " " && !typed)) return;
 
-    if (currentCharIndex < currentLine.length) {
-      const timeout = setTimeout(() => {
-        setDisplayedLines((prev) => {
-          const newLines = [...prev];
+    event.preventDefault();
+    setInteracted(true);
+    setTyped((prev) => (prev + event.key).slice(0, MAX_TYPED_LENGTH));
+  };
 
-          if (newLines[currentLineIndex]) {
-            newLines[currentLineIndex] = currentLine.substring(0, currentCharIndex + 1);
-          } else {
-            newLines.push(currentLine.substring(0, currentCharIndex + 1));
-          }
-
-          return newLines;
-        });
-
-        setCurrentCharIndex((prev) => prev + 1);
-      }, 50);
-
-      return () => clearTimeout(timeout);
-    } else {
-      const timeout = setTimeout(() => {
-        setCurrentLineIndex((prev) => prev + 1);
-        setCurrentCharIndex(0);
-      }, 650);
-
-      return () => clearTimeout(timeout);
-    }
-  }, [ready, currentLineIndex, currentCharIndex]);
+  const handleDotsKeyUp = (event) => {
+    if (event.key === " " && typed) event.preventDefault();
+  };
 
   const scrollToAbout = () => {
     const aboutSection = document.getElementById("about");
@@ -64,7 +213,7 @@ export default function Hero() {
         initial={false}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="absolute top-1/3 left-0 w-[180px] h-[180px] sm:w-[260px] sm:h-[260px] rounded-full bg-[rgba(255,122,24,0.22)] blur-[110px] sm:blur-[120px]"
+        className="absolute top-1/3 left-0 w-[180px] h-[180px] sm:w-[260px] sm:h-[260px] rounded-full bg-[rgba(255,122,24,0.22)] [.theme-light_&]:bg-[rgba(255,122,24,0.05)] blur-[110px] sm:blur-[120px]"
         style={{ zIndex: 1 }}
       />
 
@@ -73,147 +222,150 @@ export default function Hero() {
         initial={false}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="absolute top-1/4 right-0 w-[190px] h-[190px] sm:w-[280px] sm:h-[280px] rounded-full bg-[rgba(201,24,255,0.22)] blur-[110px] sm:blur-[120px]"
+        className="absolute top-1/4 right-0 w-[190px] h-[190px] sm:w-[280px] sm:h-[280px] rounded-full bg-[rgba(201,24,255,0.22)] [.theme-light_&]:bg-[rgba(201,24,255,0.05)] blur-[110px] sm:blur-[120px]"
         style={{ zIndex: 1 }}
       />
 
-      <div className="section-container relative z-10 py-8 sm:py-16">
-        {/* Two Column Layout */}
-        <div className="flex flex-col lg:flex-row gap-7 sm:gap-10 lg:items-center">
-          {/* Left Column */}
-          <div className="flex-1 text-left">
-            {/* Greeting */}
-            <motion.p
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-3"
-            >
-              Hello, I&apos;m
-            </motion.p>
+      <div className="section-container relative z-10 py-8 sm:py-16 pt-5! sm:pt-7!">
+        <div className="text-left">
+          {/* Greeting */}
+          <motion.p
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-3"
+          >
+            {copy.intro}
+          </motion.p>
 
-            {/* Name */}
-            <motion.h1
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.06, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-display font-bold heading-font text-gradient mb-4 leading-tight"
-            >
-              {personalInfo.name}
-            </motion.h1>
+          {/* Name */}
+          <h1 ref={headingRef} className="sr-only font-bold heading-font text-gradient">
+            {`${personalInfo.name}, ${personalInfo.title}`}
+          </h1>
 
-            {/* Title */}
-            <motion.h2
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-[15px] sm:text-lg md:text-xl theme-text-primary font-semibold mb-2.5 sm:mb-4"
-            >
-              {personalInfo.title}
-            </motion.h2>
+          <button
+            ref={dotsButtonRef}
+            type="button"
+            aria-label="Show the next project"
+            onClick={handleDotsClick}
+            onPointerMove={handleDotsPointerMove}
+            onPointerLeave={handleDotsPointerLeave}
+            onKeyDown={handleDotsKeyDown}
+            onKeyUp={handleDotsKeyUp}
+            className="block w-full p-0 mb-4 border-0 bg-transparent cursor-pointer touch-manipulation rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50 [-webkit-tap-highlight-color:transparent]"
+          >
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="block w-full h-[clamp(168px,22vw,218px)]"
+            />
+          </button>
 
-            {/* Subtitle */}
-            <motion.p
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="text-[12px] sm:text-sm md:text-base theme-text-secondary mb-5 sm:mb-7 max-w-md leading-relaxed"
-            >
-              {personalInfo.subtitle}
-            </motion.p>
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5 sm:mb-7">
+            <div className="flex-1 min-w-0 min-h-[80px] max-[359px]:min-h-[104px] sm:min-h-[124px] md:min-h-[100px] min-[1201px]:min-h-[128px] 2xl:min-h-[100px]">
+              {/* Title */}
+              <motion.h2
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.12, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="text-[15px] sm:text-lg md:text-xl theme-text-primary font-semibold mb-2.5 sm:mb-4"
+              >
+                {copy.title}
+              </motion.h2>
 
-            {/* CTA Buttons */}
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.24, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="flex flex-wrap items-center gap-2 sm:gap-3 mb-5 sm:mb-7"
-            >
-              <Button variant="primary" size="sm" asChild>
-                <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer">
-                  View Resume
-                </a>
-              </Button>
+              {/* Subtitle */}
+              <motion.p
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
+                className="text-[12px] sm:text-sm md:text-base theme-text-secondary max-w-md leading-relaxed"
+              >
+                {copy.detail}
+              </motion.p>
+            </div>
 
-              <Button variant="secondary" size="sm" asChild>
-                <Link href="#contact">Get in Touch</Link>
-              </Button>
-            </motion.div>
-
-            {/* Social Links */}
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.30, ease: [0.25, 0.46, 0.45, 0.94] }}
-              className="flex items-center gap-2 sm:gap-3"
-            >
-              {[
-                {
-                  icon: Github,
-                  href: `https://github.com/${personalInfo.github}`,
-                  label: "GitHub",
-                },
-                {
-                  icon: Linkedin,
-                  href: `https://www.linkedin.com/in/chaitanya-raj-93033528b/`,
-                  label: "LinkedIn",
-                },
-                {
-                  icon: Mail,
-                  href: `mailto:${personalInfo.email}`,
-                  label: "Email",
-                },
-              ].map((social) => (
-                <motion.a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.12, y: -3 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-2 sm:p-3 rounded-xl bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] backdrop-blur-xl theme-text-secondary hover:text-[#ff7a18] hover:border-orange-400/40 transition-all shadow-lg shadow-[var(--color-shadow-card)]"
-                  aria-label={social.label}
-                >
-                  <social.icon size={14} className="sm:h-[18px] sm:w-[18px]" />
-                </motion.a>
-              ))}
-            </motion.div>
+            <div className="flex flex-col sm:items-end gap-1 sm:w-[200px] shrink-0">
+              <p className="flex items-center gap-1.5 text-[12px] theme-text-muted whitespace-nowrap">
+                <MousePointerClick size={14} aria-hidden="true" />
+                {hint}
+              </p>
+              <div className="flex gap-1.5">
+                {SCENES.map((scene, index) => (
+                  <button
+                    key={scene.word}
+                    type="button"
+                    aria-label={`Show ${scene.word}`}
+                    aria-current={index === sceneIndex ? "true" : undefined}
+                    onClick={() => showScene(index)}
+                    className="py-2 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50"
+                  >
+                    <span
+                      className={`block w-[26px] h-[4px] rounded-full transition-colors ${index === sceneIndex ? "bg-accent-orange" : "bg-[var(--color-text-disabled)] opacity-60"}`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          {/* Right Column - Terminal */}
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          {/* CTA Buttons */}
           <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.18, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="flex-1 w-full"
+            transition={{ duration: 0.6, delay: 0.24, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex flex-wrap items-center gap-2 sm:gap-3"
           >
-            <div className="terminal">
-              <div className="terminal-header">
-                <div className="terminal-dot bg-red-500"></div>
-                <div className="terminal-dot bg-yellow-500"></div>
-                <div className="terminal-dot bg-green-500"></div>
-                <span className="ml-2 text-[10px] theme-text-muted">terminal</span>
-              </div>
+            <Button variant="primary" size="sm" asChild>
+              <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer">
+                View Resume
+              </a>
+            </Button>
 
-              <div className="p-2.5 sm:p-4 font-mono text-[10px] sm:text-xs md:text-sm space-y-1.5 sm:space-y-2">
-                {displayedLines.map((line, index) => (
-                  <p key={index} className="theme-text-secondary">
-                    <span className="text-[#ff7a18]">$</span> {line}
-                    {isTyping && index === currentLineIndex && (
-                      <span className="cursor-blink translate-y-[1px]"></span>
-                    )}
-                  </p>
-                ))}
-
-                {isTyping && currentLineIndex >= displayedLines.length && (
-                  <p className="theme-text-secondary">
-                    <span className="text-[#ff7a18]">$</span>
-                    <span className="cursor-blink translate-y-[1px] ml-1"></span>
-                  </p>
-                )}
-              </div>
-            </div>
+            <Button variant="secondary" size="sm" asChild>
+              <Link href="#contact">Get in Touch</Link>
+            </Button>
           </motion.div>
+
+          {/* Social Links */}
+          <motion.div
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.30, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="flex items-center gap-2 sm:gap-3"
+          >
+            {[
+              {
+                icon: Github,
+                href: `https://github.com/${personalInfo.github}`,
+                label: "GitHub",
+              },
+              {
+                icon: Linkedin,
+                href: `https://www.linkedin.com/in/chaitanya-raj-93033528b/`,
+                label: "LinkedIn",
+              },
+              {
+                icon: Mail,
+                href: `mailto:${personalInfo.email}`,
+                label: "Email",
+              },
+            ].map((social) => (
+              <motion.a
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.12, y: -3 }}
+                whileTap={{ scale: 0.95 }}
+                className="p-2 sm:p-3 rounded-xl bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] backdrop-blur-xl theme-text-secondary hover:text-[#ff7a18] hover:border-orange-400/40 transition-all shadow-lg shadow-[var(--color-shadow-card)]"
+                aria-label={social.label}
+              >
+                <social.icon size={14} className="sm:h-[18px] sm:w-[18px]" />
+              </motion.a>
+            ))}
+          </motion.div>
+          </div>
         </div>
       </div>
 

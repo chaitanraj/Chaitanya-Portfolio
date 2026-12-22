@@ -803,28 +803,28 @@ body {
 
 :root.theme-light .mesh-gradient {
   background:
-    radial-gradient(circle at 12% 16%, rgba(255, 122, 24, 0.08), transparent 42%),
-    radial-gradient(circle at 86% 14%, rgba(201, 24, 255, 0.07), transparent 45%),
-    radial-gradient(circle at 62% 82%, rgba(255, 77, 109, 0.055), transparent 48%),
-    radial-gradient(circle at 45% 38%, rgba(201, 24, 255, 0.04), transparent 50%),
-    linear-gradient(145deg, #fbfbfd 0%, #f6f2ff 55%, #fff3ea 100%);
+    radial-gradient(circle at 12% 16%, rgba(255, 122, 24, 0.018), transparent 42%),
+    radial-gradient(circle at 86% 14%, rgba(201, 24, 255, 0.015), transparent 45%),
+    radial-gradient(circle at 62% 82%, rgba(255, 77, 109, 0.008), transparent 48%),
+    radial-gradient(circle at 45% 38%, rgba(201, 24, 255, 0.008), transparent 50%),
+    linear-gradient(145deg, #fcfcfd 0%, #faf9fd 55%, #fdfbf9 100%);
   background-size: 170% 170%;
   animation: lightGradientDrift 24s ease-in-out infinite;
 }
 
 :root.theme-light .mesh-gradient::before {
-  opacity: 0.58;
+  opacity: 0.18;
   filter: blur(170px);
 }
 
 :root.theme-light .mesh-gradient::after {
-  opacity: 0.56;
+  opacity: 0.18;
   filter: blur(190px);
 }
 
 :root.theme-light .glow-blob-pink {
   background: rgba(255, 77, 109, 0.045);
-  opacity: 0.62;
+  opacity: 0.15;
   filter: blur(190px);
   animation: floatCenter 26s ease-in-out infinite;
 }
