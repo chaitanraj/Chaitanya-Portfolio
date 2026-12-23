@@ -7,12 +7,13 @@ import {
   SiTailwindcss, SiJavascript, SiTypescript, SiPython,
   SiHtml5, SiCss3, SiMongodb, SiPostgresql, SiMysql,
   SiPrisma, SiSequelize, SiDocker, SiGit, SiGithub,
-  SiPandas, SiNumpy, SiGo, SiRedis,
+  SiPandas, SiNumpy, SiGo, SiLangchain,
 } from "react-icons/si";
 import { FaJava } from "react-icons/fa";
-import { TbChartLine, TbAlertTriangle } from "react-icons/tb";
+import { DiRedis } from "react-icons/di";
+import { TbChartLine, TbBinaryTree, TbChartDots3, TbDatabaseSearch } from "react-icons/tb";
 import { MdOutlineTimer } from "react-icons/md";
-import { DatabaseBackup, DatabaseIcon, GitBranch, Vibrate } from "lucide-react";
+import { Vibrate } from "lucide-react";
 
 const skills = [
   { name: "React.js", icon: SiReact, color: "#61DAFB" },
@@ -31,12 +32,12 @@ const skills = [
   { name: "CSS", icon: SiCss3, color: "#1572B6" },
 
   { name: "MongoDB", icon: SiMongodb, color: "#47A248" },
-  { name: "VectorDB", icon: DatabaseBackup, color: "#cd5915ff" },
+  { name: "VectorDB", icon: TbChartDots3, color: "#cd5915ff" },
   { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
   { name: "MySQL", icon: SiMysql, color: "#4479A1" },
   { name: "Prisma ORM", icon: SiPrisma, color: "#2D3748" },
   { name: "Sequelize ORM", icon: SiSequelize, color: "#52B0E7" },
-  { name: "Redis Streams", icon: SiRedis, color: "#DC382D" },
+  { name: "Redis Streams", icon: DiRedis, color: "#DC382D" },
 
   { name: "Docker", icon: SiDocker, color: "#2496ED" },
   { name: "Docker Compose", icon: SiDocker, color: "#2496ED" },
@@ -44,11 +45,11 @@ const skills = [
   { name: "GitHub", icon: SiGithub, color: "var(--color-text-primary)" },
 
   { name: "Prophet", icon: TbChartLine, color: "#ff7a18" },
-  { name: "LangChain", icon: GitBranch, color: "#4971e6ff" },
-  { name: "RAG", icon: DatabaseIcon, color: "#ed6ca4ff" },
+  { name: "LangChain", icon: SiLangchain, color: "#4971e6ff" },
+  { name: "RAG", icon: TbDatabaseSearch, color: "#ed6ca4ff" },
   { name: "pandas", icon: SiPandas, color: "#150458" },
   { name: "NumPy", icon: SiNumpy, color: "#013243" },
-  { name: "Isolation Forest", icon: TbAlertTriangle, color: "#ff4d6d" },
+  { name: "Isolation Forest", icon: TbBinaryTree, color: "#ff4d6d" },
   // { name: "Time-Series Forecasting", icon: MdOutlineTimer, color: "#c918ff" },
 ];
 
