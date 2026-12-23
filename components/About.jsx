@@ -35,7 +35,7 @@ const IDLE_PULSE_STAGGER = 25;
 const ACTIVE_PULSE_SPEED = 90;
 const PULSE_GAP_SECONDS = 0.6;
 const VISIBLE_RATIO = 0.35;
-const POWER_FALLBACK_MS = 1500;
+const POWER_SCROLL_PX = 40;
 const HOVER_DELAY_MS = 80;
 
 function useReducedMotion() {
@@ -281,7 +281,6 @@ function CircuitBoard() {
     let frameId = 0;
     let lastTime = 0;
     let visible = false;
-    let fallbackTimer = 0;
 
     const finishTrace = (trace, key) => {
       trace.done = true;
@@ -308,6 +307,11 @@ function CircuitBoard() {
       const cards = aboutParts.map((part) => measure(cardRefs.current[part.key]));
       const stacked = cards[0].right > chip.left;
       const allDone = runtime.traces.every((trace) => trace.done);
+
+      if (!runtime.powered && window.scrollY >= POWER_SCROLL_PX) {
+        const shown = Math.min(boardRect.bottom, window.innerHeight) - Math.max(boardRect.top, 0);
+        runtime.powered = shown >= Math.min(boardRect.height, window.innerHeight) * VISIBLE_RATIO;
+      }
 
       if (runtime.powered) runtime.time += delta;
 
@@ -395,23 +399,10 @@ function CircuitBoard() {
       }
     };
 
-    const powerOn = () => {
-      runtime.powered = true;
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        visible = entry.isIntersecting;
-        clearTimeout(fallbackTimer);
-        if (visible && !runtime.powered) {
-          if (entry.intersectionRatio >= VISIBLE_RATIO) powerOn();
-          else fallbackTimer = setTimeout(powerOn, POWER_FALLBACK_MS);
-        }
-        updateLoop();
-      },
-      { threshold: [0, VISIBLE_RATIO] }
-    );
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      updateLoop();
+    });
 
     observer.observe(board);
     document.addEventListener("visibilitychange", updateLoop);
@@ -419,7 +410,6 @@ function CircuitBoard() {
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", updateLoop);
-      clearTimeout(fallbackTimer);
       cancelAnimationFrame(frameId);
     };
   }, [ready, reducedMotion]);

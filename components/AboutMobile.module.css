@@ -230,10 +230,10 @@
     flex-direction: column;
     flex-shrink: 0;
     align-items: flex-start;
-    justify-content: center;
+    justify-content: space-between;
     width: calc(min(300px, 94cqw) - 2px);
     min-height: 204px;
-    padding: 18px;
+    padding: 14px 18px;
     font-size: 12.5px;
     line-height: 1.35;
     animation: contentIn 300ms ease;
@@ -257,6 +257,7 @@
 
   .link {
     display: inline-block;
+    align-self: flex-end;
     margin-top: 6px;
     border-bottom: 2px solid var(--part);
     font-weight: 600;

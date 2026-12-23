@@ -57,7 +57,7 @@ const TYPED_COPY = {
   detail: "Press Escape to go back",
 };
 
-const SCENE_MS = 3000;
+const SCENE_MS = 2500;
 const TYPED_IDLE_MS = 5000;
 const MAX_TYPED_LENGTH = 14;
 

@@ -41,7 +41,7 @@ const IDLE_PULSE_STAGGER = 25;
 const ACTIVE_PULSE_SPEED = 90;
 const PULSE_GAP_SECONDS = 0.6;
 const VISIBLE_RATIO = 0.35;
-const POWER_FALLBACK_MS = 1500;
+const POWER_SCROLL_PX = 40;
 
 const PIN_INSET = 16;
 const PIN_WIDTH = 4;
@@ -303,7 +303,6 @@ function MobileTree() {
     let frameId = 0;
     let lastTime = 0;
     let visible = false;
-    let fallbackTimer = 0;
 
     const finishTrace = (trace, key) => {
       trace.done = true;
@@ -329,6 +328,11 @@ function MobileTree() {
       const chip = measure(chipRef.current);
       const wires = MOBILE_PILLS.map((pill) => getWire(chip, measure(pillRefs.current[pill.key])));
       const allDone = runtime.traces.every((trace) => trace.done);
+
+      if (!runtime.powered && window.scrollY >= POWER_SCROLL_PX) {
+        const shown = Math.min(treeRect.bottom, window.innerHeight) - Math.max(treeRect.top, 0);
+        runtime.powered = shown >= Math.min(treeRect.height, window.innerHeight) * VISIBLE_RATIO;
+      }
 
       if (runtime.powered) runtime.time += delta;
 
@@ -400,23 +404,10 @@ function MobileTree() {
       }
     };
 
-    const powerOn = () => {
-      runtime.powered = true;
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[entries.length - 1];
-        visible = entry.isIntersecting;
-        clearTimeout(fallbackTimer);
-        if (visible && !runtime.powered) {
-          if (entry.intersectionRatio >= VISIBLE_RATIO) powerOn();
-          else fallbackTimer = setTimeout(powerOn, POWER_FALLBACK_MS);
-        }
-        updateLoop();
-      },
-      { threshold: [0, VISIBLE_RATIO] }
-    );
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      updateLoop();
+    });
 
     observer.observe(tree);
     document.addEventListener("visibilitychange", updateLoop);
@@ -424,7 +415,6 @@ function MobileTree() {
     return () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", updateLoop);
-      clearTimeout(fallbackTimer);
       cancelAnimationFrame(frameId);
     };
   }, [ready, reducedMotion]);
@@ -468,7 +458,8 @@ function MobileTree() {
         showPart(0);
         return;
       }
-      timer = setTimeout(() => waitForWires(waited + PREVIEW_POLL_MS), PREVIEW_POLL_MS);
+      const nextWaited = runtimeRef.current?.powered ? waited + PREVIEW_POLL_MS : waited;
+      timer = setTimeout(() => waitForWires(nextWaited), PREVIEW_POLL_MS);
     };
 
     stopPreviewRef.current = (target) => {
