@@ -69,11 +69,11 @@
     position: absolute;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     width: max-content;
     transform: translateX(-50%);
-    min-height: 44px;
-    padding: 0 15px 0 12px;
+    min-height: 38px;
+    padding: 0 13px 0 10px;
     border: 1px solid var(--color-glass-border);
     border-radius: 9999px;
     background: var(--color-glass-bg-emphasis);
@@ -97,7 +97,7 @@
   }
 
   .pillLabel {
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.25;
     transition: opacity 300ms ease;
@@ -124,15 +124,15 @@
     position: absolute;
     top: 272px;
     left: 50%;
-    width: 132px;
-    height: 132px;
+    width: 100px;
+    height: 100px;
     transform: translate(-50%, -50%);
     transition: width 300ms ease, height 300ms ease;
   }
 
   .chipOpen {
-    width: min(300px, 94cqw);
-    height: var(--chip-height, 206px);
+    width: min(260px, 94cqw);
+    height: var(--chip-height, 180px);
   }
 
   .chip::before,
@@ -199,9 +199,9 @@
   .chipName {
     display: grid;
     flex-shrink: 0;
-    width: 116px;
+    width: 88px;
     text-align: center;
-    font-size: 21px;
+    font-size: 16px;
     font-weight: 700;
     line-height: 1.25;
     animation: contentIn 300ms ease;
@@ -231,10 +231,10 @@
     flex-shrink: 0;
     align-items: flex-start;
     justify-content: space-between;
-    width: calc(min(300px, 94cqw) - 2px);
-    min-height: 204px;
-    padding: 14px 18px;
-    font-size: 12.5px;
+    width: calc(min(260px, 94cqw) - 2px);
+    min-height: 178px;
+    padding: 12px 15px;
+    font-size: 11.5px;
     line-height: 1.35;
     animation: contentIn 300ms ease;
   }
@@ -244,13 +244,13 @@
     align-items: center;
     gap: 6px;
     color: var(--part);
-    font-size: 12px;
-    line-height: 18px;
+    font-size: 11px;
+    line-height: 16px;
   }
 
   .detailTitle {
     margin: 2px 0 4px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
     line-height: 1.25;
   }

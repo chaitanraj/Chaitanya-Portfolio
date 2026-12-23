@@ -18,6 +18,19 @@ const SCENES = [
     detail: "GoLang • PERN • AI/ML",
   },
   {
+    word: "3+ startups",
+    narrow: ["3+", "startups"],
+    intro: "I've shipped code at",
+    title: "Backend and full stack work for real products",
+    detail: "Fintech • EdTech • HealthTech",
+  },
+  {
+    word: "SynDx Labs",
+    intro: "I co-founded and built",
+    title: "A medical startup that turns EEG data into neurophysiological insights",
+    detail: "Co-founder and founding engineer",
+  },
+  {
     word: "FinSight-AI",
     narrow: ["FinSight", "AI"],
     intro: "I built",
@@ -31,23 +44,10 @@ const SCENES = [
     detail: "Go • Redis Streams • PostgreSQL",
   },
   {
-    word: "SynDx Labs",
-    intro: "I co-founded and built",
-    title: "A medical startup that turns EEG data into neurophysiological insights",
-    detail: "Co-founder and founding engineer",
-  },
-  {
     word: "CyberOps",
     intro: "I built",
     title: "A cyber security tool that catches phishing links",
     detail: "React • Node.js • Chrome extension",
-  },
-  {
-    word: "3+ startups",
-    narrow: ["3+", "startups"],
-    intro: "I've shipped code at",
-    title: "Backend and full stack work for real products",
-    detail: "Fintech • EdTech • HealthTech",
   },
 ];
 
@@ -58,8 +58,26 @@ const TYPED_COPY = {
 };
 
 const SCENE_MS = 2500;
+const INTRO_SCENE_MS = 4000;
 const TYPED_IDLE_MS = 5000;
 const MAX_TYPED_LENGTH = 14;
+const SCRAMBLE_STORAGE_KEY = "hero-scramble-seen";
+
+function hasSeenScramble() {
+  try {
+    return window.localStorage.getItem(SCRAMBLE_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function storeScrambleSeen() {
+  try {
+    window.localStorage.setItem(SCRAMBLE_STORAGE_KEY, "1");
+  } catch {
+    return;
+  }
+}
 
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -94,6 +112,8 @@ export default function Hero() {
   const canvasRef = useRef(null);
   const dotsButtonRef = useRef(null);
   const engineRef = useRef(null);
+  const startScrambledRef = useRef(!ready);
+  const introPendingRef = useRef(!ready);
 
   const copy = typed ? TYPED_COPY : SCENES[sceneIndex];
   const typedWord = typed.trimEnd();
@@ -105,7 +125,9 @@ export default function Hero() {
   }
 
   useEffect(() => {
-    const engine = createDotEngine(canvasRef.current, headingRef.current);
+    const engine = createDotEngine(canvasRef.current, headingRef.current, {
+      startScrambled: startScrambledRef.current && !hasSeenScramble(),
+    });
     engineRef.current = engine;
 
     return () => {
@@ -122,15 +144,24 @@ export default function Hero() {
   }, [sceneIndex, typedWord]);
 
   useEffect(() => {
+    if (!ready) return;
+    engineRef.current?.reveal();
+    storeScrambleSeen();
+  }, [ready]);
+
+  useEffect(() => {
     if (!ready || isTyping || reducedMotion) return;
 
+    if (sceneIndex !== 0) introPendingRef.current = false;
+
     const dotsButton = dotsButtonRef.current;
+    const sceneMs = introPendingRef.current ? INTRO_SCENE_MS : SCENE_MS;
     let timer;
 
     const stop = () => clearTimeout(timer);
     const start = () => {
       stop();
-      timer = setTimeout(() => setSceneIndex((prev) => (prev + 1) % SCENES.length), SCENE_MS);
+      timer = setTimeout(() => setSceneIndex((prev) => (prev + 1) % SCENES.length), sceneMs);
     };
     const handleEnter = (event) => {
       if (event.pointerType === "mouse") stop();
@@ -221,13 +252,13 @@ export default function Hero() {
       />
 
       <div className="section-container relative z-10 py-8 sm:py-16 pt-5! sm:pt-7!">
-        <div className="text-left">
+        <div className="relative text-left">
           {/* Greeting */}
           <motion.p
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-3"
+            className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-3 max-[359px]:text-[13px] max-sm:min-h-[48px] max-sm:max-w-[calc(100%-170px)]"
           >
             {copy.intro}
           </motion.p>
@@ -278,12 +309,12 @@ export default function Hero() {
               </motion.p>
             </div>
 
-            <div className="flex flex-col sm:items-end gap-1 sm:w-[200px] shrink-0">
-              <p className="flex items-center gap-1.5 text-[12px] theme-text-muted whitespace-nowrap">
-                <MousePointerClick size={14} aria-hidden="true" />
+            <div className="flex flex-col items-end gap-1 sm:w-[200px] shrink-0 max-sm:absolute max-sm:top-0.5 max-sm:right-0">
+              <p className="flex items-center gap-1.5 text-[10.5px] sm:text-[12px] theme-text-muted whitespace-nowrap">
+                <MousePointerClick size={14} aria-hidden="true" className="max-sm:w-[12px] max-sm:h-[12px]" />
                 {hint}
               </p>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1 sm:gap-1.5">
                 {SCENES.map((scene, index) => (
                   <button
                     key={scene.word}
@@ -294,7 +325,7 @@ export default function Hero() {
                     className="py-2 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50"
                   >
                     <span
-                      className={`block w-[26px] h-[4px] rounded-full transition-colors ${index === sceneIndex ? "bg-accent-orange" : "bg-[var(--color-text-disabled)] opacity-60"}`}
+                      className={`block w-[16px] h-[3px] sm:w-[26px] sm:h-[4px] rounded-full transition-colors ${index === sceneIndex ? "bg-accent-orange" : "bg-[var(--color-text-disabled)] opacity-60"}`}
                     />
                   </button>
                 ))}

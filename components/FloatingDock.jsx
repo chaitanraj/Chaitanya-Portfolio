@@ -123,7 +123,7 @@ export default function FloatingDock() {
             setActive((prev) => (prev === item.href ? prev : item.href));
           }
         }}
-        className={`group/icon relative flex items-center justify-center w-[30px] h-[30px] sm:w-9 sm:h-9 rounded-full transition-all duration-200
+        className={`group/icon relative flex items-center justify-center w-[34px] h-[34px] sm:w-9 sm:h-9 rounded-full transition-all duration-200
           ${
             isActive
               ? "bg-gradient-to-r from-orange-400 via-pink-500 to-purple-500 text-white shadow-[0_0_30px_rgba(255,77,109,0.45)]"
@@ -131,7 +131,7 @@ export default function FloatingDock() {
           }`}
       >
         <Icon
-          size={15}
+          size={17}
           className="transition-transform duration-200 group-hover/icon:scale-110 sm:h-[18px] sm:w-[20px]"
         />
 
@@ -158,7 +158,7 @@ export default function FloatingDock() {
       <div
         ref={dockRef}
         className="
-          group flex items-center gap-[2px] sm:gap-2 px-2 sm:px-4 py-[5px] sm:py-2.5
+          group flex items-center gap-[2px] sm:gap-2 px-2 sm:px-4 py-[6px] sm:py-2.5
           rounded-full bg-[var(--color-glass-bg)] border border-[var(--color-glass-border)] backdrop-blur-xl
           shadow-xl shadow-[var(--color-shadow-card)]
           transition-all duration-300
@@ -167,27 +167,27 @@ export default function FloatingDock() {
         {navLinks.map(renderLink)}
 
         {/* Separator */}
-        <div className="w-px h-[14px] sm:h-5 bg-[var(--color-divider)] mx-0.5 sm:mx-1" />
+        <div className="w-px h-[16px] sm:h-5 bg-[var(--color-divider)] mx-0.5 sm:mx-1" />
 
         {/* Social Links */}
         {socialLinks.map(renderLink)}
 
         {/* Theme Toggle Icon */}
-        <div className="w-px h-[14px] sm:h-5 bg-[var(--color-divider)] mx-0.5 sm:mx-1" />
+        <div className="w-px h-[16px] sm:h-5 bg-[var(--color-divider)] mx-0.5 sm:mx-1" />
 
         <button
           onClick={toggleTheme}
-          className="group/icon relative flex items-center justify-center w-[40px] h-[30px] sm:w-10 sm:h-10 rounded-full text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-primary)] hover:bg-[var(--color-glass-bg)] hover:shadow-[0_0_25px_rgba(255,122,24,0.18)] hover:mx-2 transition-all duration-200 cursor-pointer"
+          className="group/icon relative flex items-center justify-center w-[44px] h-[34px] sm:w-10 sm:h-10 rounded-full text-[color:var(--color-text-muted)] hover:text-[color:var(--color-text-primary)] hover:bg-[var(--color-glass-bg)] hover:shadow-[0_0_25px_rgba(255,122,24,0.18)] hover:mx-2 transition-all duration-200 cursor-pointer"
           aria-label="Toggle Theme"
         >
           {resolvedIsDark ? (
             <Sun
-              size={15}
+              size={17}
               className="transition-transform duration-200 group-hover/icon:scale-110 sm:h-[18px] sm:w-[20px]"
             />
           ) : (
             <Moon
-              size={15}
+              size={17}
               className="transition-transform duration-200 group-hover/icon:scale-110 sm:h-[20px] sm:w-[20px]"
             />
           )}

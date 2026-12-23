@@ -48,7 +48,7 @@ const PIN_WIDTH = 4;
 const PIN_SPACING = 16;
 const PIN_LENGTH = 7;
 const CHIP_BORDER = 1;
-const PILL_RADIUS = 22;
+const PILL_RADIUS = 19;
 const PILL_ANCHOR_OFFSET = 26;
 const PILL_EDGE_GAP = 12;
 const WIRE_SAMPLES = 24;
@@ -185,7 +185,7 @@ function ChipDetail({ part, detailRef }) {
   return (
     <div ref={detailRef} className={styles.detail}>
       <p className={styles.detailTag}>
-        <Icon size={18} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
         {part.tag}
       </p>
       <p className={`${styles.detailTitle} heading-font theme-text-primary`}>{part.title}</p>
@@ -548,7 +548,7 @@ function MobileTree() {
               "--part": PART_COLORS[part.color],
             }}
           >
-            <Icon size={18} aria-hidden="true" className={styles.pillIcon} />
+            <Icon size={16} aria-hidden="true" className={styles.pillIcon} />
             <span className={`${styles.pillLabel} theme-text-primary`}>{label}</span>
           </button>
         );
