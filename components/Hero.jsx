@@ -119,7 +119,7 @@ export default function Hero() {
   const typedWord = typed.trimEnd();
   const isTyping = typed !== "";
 
-  let hint = "Tap the dots to see my work";
+  let hint = "Tap to explore my work";
   if (interacted) {
     hint = canHover ? "Tap again, or type something" : "Tap again for the next one";
   }
@@ -188,6 +188,45 @@ export default function Hero() {
     return () => clearTimeout(timeout);
   }, [typed]);
 
+  useEffect(() => {
+    if (!ready) return;
+
+    const canType = (event) => {
+      if (event.isComposing || event.target.closest?.("input, textarea, select, [contenteditable]")) return false;
+      const rect = dotsButtonRef.current.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < window.innerHeight;
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || !canType(event)) return;
+
+      if (event.key === "Escape" || event.key === "Backspace") {
+        if (!typed) return;
+        event.preventDefault();
+        setTyped(event.key === "Escape" ? "" : typed.slice(0, -1));
+        return;
+      }
+
+      if (event.key.length !== 1 || (event.key === " " && !typed)) return;
+
+      event.preventDefault();
+      setInteracted(true);
+      setTyped((prev) => (prev + event.key).slice(0, MAX_TYPED_LENGTH));
+    };
+
+    const handleKeyUp = (event) => {
+      if (event.key === " " && typed && canType(event)) event.preventDefault();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keyup", handleKeyUp);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keyup", handleKeyUp);
+    };
+  }, [ready, typed]);
+
   const showScene = (index) => {
     setInteracted(true);
     setTyped("");
@@ -208,27 +247,6 @@ export default function Hero() {
 
   const handleDotsPointerLeave = () => {
     engineRef.current?.setPointer(null);
-  };
-
-  const handleDotsKeyDown = (event) => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-
-    if (event.key === "Escape" || event.key === "Backspace") {
-      if (!typed) return;
-      event.preventDefault();
-      setTyped(event.key === "Escape" ? "" : typed.slice(0, -1));
-      return;
-    }
-
-    if (event.key.length !== 1 || (event.key === " " && !typed)) return;
-
-    event.preventDefault();
-    setInteracted(true);
-    setTyped((prev) => (prev + event.key).slice(0, MAX_TYPED_LENGTH));
-  };
-
-  const handleDotsKeyUp = (event) => {
-    if (event.key === " " && typed) event.preventDefault();
   };
 
   return (
@@ -258,7 +276,7 @@ export default function Hero() {
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-3 max-[359px]:text-[13px] max-sm:min-h-[48px] max-sm:max-w-[calc(100%-170px)]"
+            className="text-[#ff7a18] text-[15px] sm:text-lg font-semibold mb-2 sm:mb-6 max-[359px]:text-[13px] max-sm:min-h-[48px] max-sm:max-w-[calc(100%-170px)]"
           >
             {copy.intro}
           </motion.p>
@@ -275,8 +293,6 @@ export default function Hero() {
             onClick={handleDotsClick}
             onPointerMove={handleDotsPointerMove}
             onPointerLeave={handleDotsPointerLeave}
-            onKeyDown={handleDotsKeyDown}
-            onKeyUp={handleDotsKeyUp}
             className="block w-full p-0 mb-4 border-0 bg-transparent cursor-pointer touch-manipulation rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50 [-webkit-tap-highlight-color:transparent]"
           >
             <canvas
@@ -309,9 +325,9 @@ export default function Hero() {
               </motion.p>
             </div>
 
-            <div className="flex flex-col items-end gap-1 sm:w-[200px] shrink-0 max-sm:absolute max-sm:top-0.5 max-sm:right-0">
-              <p className="flex items-center gap-1.5 text-[10.5px] sm:text-[12px] theme-text-muted whitespace-nowrap">
-                <MousePointerClick size={14} aria-hidden="true" className="max-sm:w-[12px] max-sm:h-[12px]" />
+            <div className="grid grid-cols-[max-content] justify-end gap-1 absolute top-0.5 right-0">
+              <p className="flex items-center gap-1 text-[10.5px] sm:text-[12px] theme-text-muted whitespace-nowrap">
+                <MousePointerClick size={12} aria-hidden="true" className="max-sm:w-[12px] max-sm:h-[12px]" />
                 {hint}
               </p>
               <div className="flex gap-1 sm:gap-1.5">
@@ -322,10 +338,10 @@ export default function Hero() {
                     aria-label={`Show ${scene.word}`}
                     aria-current={index === sceneIndex ? "true" : undefined}
                     onClick={() => showScene(index)}
-                    className="py-2 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50"
+                    className="flex-1 py-2 cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a18]/50"
                   >
                     <span
-                      className={`block w-[16px] h-[3px] sm:w-[26px] sm:h-[4px] rounded-full transition-colors ${index === sceneIndex ? "bg-accent-orange" : "bg-[var(--color-text-disabled)] opacity-60"}`}
+                      className={`block w-full h-[3px] sm:h-[4px] rounded-full transition-colors ${index === sceneIndex ? "bg-accent-orange" : "bg-[var(--color-text-disabled)] opacity-60"}`}
                     />
                   </button>
                 ))}

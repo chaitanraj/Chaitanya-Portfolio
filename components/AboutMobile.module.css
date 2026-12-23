@@ -131,8 +131,8 @@
   }
 
   .chipOpen {
-    width: min(260px, 94cqw);
-    height: var(--chip-height, 180px);
+    width: min(228px, 94cqw);
+    height: var(--chip-height, 164px);
   }
 
   .chip::before,
@@ -231,10 +231,10 @@
     flex-shrink: 0;
     align-items: flex-start;
     justify-content: space-between;
-    width: calc(min(260px, 94cqw) - 2px);
-    min-height: 178px;
-    padding: 12px 15px;
-    font-size: 11.5px;
+    width: calc(min(228px, 94cqw) - 2px);
+    min-height: 162px;
+    padding: 11px 12px;
+    font-size: 11px;
     line-height: 1.35;
     animation: contentIn 300ms ease;
   }
@@ -244,13 +244,13 @@
     align-items: center;
     gap: 6px;
     color: var(--part);
-    font-size: 11px;
+    font-size: 10.5px;
     line-height: 16px;
   }
 
   .detailTitle {
     margin: 2px 0 4px;
-    font-size: 14px;
+    font-size: 12.5px;
     font-weight: 700;
     line-height: 1.25;
   }
