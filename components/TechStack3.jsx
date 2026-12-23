@@ -35,7 +35,7 @@ const skills = [
   { name: "VectorDB", icon: TbChartDots3, color: "#cd5915ff" },
   { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
   { name: "MySQL", icon: SiMysql, color: "#4479A1" },
-  { name: "Prisma ORM", icon: SiPrisma, color: "#2D3748" },
+  { name: "Prisma ORM", icon: SiPrisma, color: "var(--color-text-primary)" },
   { name: "Sequelize ORM", icon: SiSequelize, color: "#52B0E7" },
   { name: "Redis Streams", icon: DiRedis, color: "#DC382D" },
 
@@ -47,8 +47,8 @@ const skills = [
   { name: "Prophet", icon: TbChartLine, color: "#ff7a18" },
   { name: "LangChain", icon: SiLangchain, color: "#4971e6ff" },
   { name: "RAG", icon: TbDatabaseSearch, color: "#ed6ca4ff" },
-  { name: "pandas", icon: SiPandas, color: "#150458" },
-  { name: "NumPy", icon: SiNumpy, color: "#013243" },
+  { name: "pandas", icon: SiPandas, color: "#E70488" },
+  { name: "NumPy", icon: SiNumpy, color: "#4DABCF" },
   { name: "Isolation Forest", icon: TbBinaryTree, color: "#ff4d6d" },
   // { name: "Time-Series Forecasting", icon: MdOutlineTimer, color: "#c918ff" },
 ];
