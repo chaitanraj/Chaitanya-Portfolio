@@ -119,7 +119,7 @@ export default function Hero() {
   const typedWord = typed.trimEnd();
   const isTyping = typed !== "";
 
-  let hint = "Tap to explore my work";
+  let hint = canHover ? "Tap or type anything" : "Tap to explore my work";
   if (interacted) {
     hint = canHover ? "Tap again, or type something" : "Tap again for the next one";
   }
