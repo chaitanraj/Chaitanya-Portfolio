@@ -61,23 +61,6 @@ const SCENE_MS = 2500;
 const INTRO_SCENE_MS = 4000;
 const TYPED_IDLE_MS = 5000;
 const MAX_TYPED_LENGTH = 14;
-const SCRAMBLE_STORAGE_KEY = "hero-scramble-seen";
-
-function hasSeenScramble() {
-  try {
-    return window.localStorage.getItem(SCRAMBLE_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function storeScrambleSeen() {
-  try {
-    window.localStorage.setItem(SCRAMBLE_STORAGE_KEY, "1");
-  } catch {
-    return;
-  }
-}
 
 function useMediaQuery(query) {
   const subscribe = useCallback(
@@ -126,7 +109,7 @@ export default function Hero() {
 
   useEffect(() => {
     const engine = createDotEngine(canvasRef.current, headingRef.current, {
-      startScrambled: startScrambledRef.current && !hasSeenScramble(),
+      startScrambled: startScrambledRef.current,
     });
     engineRef.current = engine;
 
@@ -144,9 +127,7 @@ export default function Hero() {
   }, [sceneIndex, typedWord]);
 
   useEffect(() => {
-    if (!ready) return;
-    engineRef.current?.reveal();
-    storeScrambleSeen();
+    if (ready) engineRef.current?.reveal();
   }, [ready]);
 
   useEffect(() => {
